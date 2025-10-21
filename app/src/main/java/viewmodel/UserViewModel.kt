@@ -8,7 +8,11 @@ import com.nicolas.loginapp.repository.UserRepository
 class UserViewModel : ViewModel() {
     private val repository = UserRepository()
 
-    fun getUser(username: String): LiveData<User?> {
-        return repository.getUserData(username)
+    // exponer el live data la el UI
+    val user: LiveData<User?> = repository.user
+
+    // llamar al repo para buscar los datos del usuaroi
+    fun fetchUser(username: String) {
+        repository.getUser(username)
     }
 }

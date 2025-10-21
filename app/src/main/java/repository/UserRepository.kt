@@ -3,7 +3,7 @@ package com.nicolas.loginapp.repository
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.nicolas.loginapp.model.User
-import com.nicolas.loginapp.RetrofitClient
+import com.nicolas.loginapp.network.RetrofitClient
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

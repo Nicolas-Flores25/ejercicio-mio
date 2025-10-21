@@ -24,7 +24,11 @@ class ProfileActivity : AppCompatActivity() {
 
         val username = intent.getStringExtra("username") ?: ""
 
-        userViewModel.getUser(username).observe(this, Observer { user ->
+        // Inicia la carga de datos del usuario
+        userViewModel.fetchUser(username)
+
+        // Observa el iveData para recibir el resultado
+        userViewModel.user.observe(this, Observer { user ->
             if (user != null) {
                 txtName.text = user.name
                 txtLastname.text = user.lastname
