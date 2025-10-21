@@ -39,7 +39,7 @@ class ProfileActivity : AppCompatActivity() {
                         .into(imgAvatar)
                 }
             } else {
-                txtName.text = "Usuario no encontrado"
+                txtName.text = "Usuario no encontrado :("
                 txtLastname.text = ""
             }
         })

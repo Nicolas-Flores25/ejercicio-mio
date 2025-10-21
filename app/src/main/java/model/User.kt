@@ -5,5 +5,6 @@ data class User(
     val username: String,
     val name: String,
     val lastname: String,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val isFirstLogin: Boolean = true // valor por defecto
 )

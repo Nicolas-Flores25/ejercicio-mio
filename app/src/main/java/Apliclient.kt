@@ -13,7 +13,7 @@ object ApiClient {
             .build()
     }
 
-    // CAMBIA "apiService" por "service" para que coincida con tu código
+    //
     val service: ApiService by lazy {
         retrofit.create(ApiService::class.java)
     }

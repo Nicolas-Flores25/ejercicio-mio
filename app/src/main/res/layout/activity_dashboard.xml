@@ -6,7 +6,6 @@
     android:gravity="center"
     android:padding="16dp">
 
-    <!-- Mensaje de bienvenida -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -15,13 +14,27 @@
         android:textStyle="bold"
         android:gravity="center" />
 
-    <!-- Mensaje adicional -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Has iniciado sesión exitosamente"
         android:textSize="16sp"
         android:layout_marginTop="16dp"
+        android:layout_marginBottom="32dp"
         android:gravity="center" />
+
+    <!-- botones para navegar -->
+    <Button
+        android:id="@+id/btnGoToProfile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ir a Perfil" />
+
+    <Button
+        android:id="@+id/btnChangePassword"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Cambiar Contraseña" />
 
 </LinearLayout>

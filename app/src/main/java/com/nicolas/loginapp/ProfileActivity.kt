@@ -22,7 +22,7 @@ class ProfileActivity : AppCompatActivity() {
 
         // Asignar datos
         txtName.text = name
-        txtLastname.text = email // temporal, luego puedes cambiarlo por apellido real
+        txtLastname.text = email //
 
         // Imagen por defecto o cargada desde backend
         Glide.with(this)

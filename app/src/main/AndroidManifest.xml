@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    >
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
 
@@ -11,9 +10,8 @@
         android:theme="@style/Theme.LoginApp"
         android:networkSecurityConfig="@xml/network_security_config">
 
-        <!-- ACTIVIDAD PRINCIPAL - REGISTRO -->
         <activity
-            android:name=".RegisterActivity"
+            android:name=".ui.register.RegisterActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -21,14 +19,20 @@
             </intent-filter>
         </activity>
 
-        <!-- ACTIVIDAD DE LOGIN (FALTABA) -->
         <activity
-            android:name=".LoginActivity"
+            android:name=".ui.login.LoginActivity"
             android:exported="false" />
 
-        <!-- ACTIVIDAD DASHBOARD (FALTABA) -->
         <activity
-            android:name=".DashboardActivity"
+            android:name=".ui.dashboard.DashboardActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.profile.ProfileActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.changepassword.ChangePasswordActivity"
             android:exported="false" />
 
     </application>

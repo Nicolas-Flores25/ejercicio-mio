@@ -55,7 +55,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun loginUser(email: String, password: String) {
-        // 🔄 MOSTRAR LOADING
+        //
         btnLogin.isEnabled = false
         btnLogin.text = "Iniciando sesión..."
 
@@ -64,32 +64,32 @@ class LoginActivity : AppCompatActivity() {
 
         call.enqueue(object : Callback<LoginResponse> {
             override fun onResponse(call: Call<LoginResponse>, response: Response<LoginResponse>) {
-                // 🔄 QUITAR LOADING
+                //  QUITAR LOADINGj
                 btnLogin.isEnabled = true
                 btnLogin.text = "Iniciar Sesión"
 
                 if (response.isSuccessful) {
                     val loginResponse = response.body()
 
-                    // ✅ VERIFICAR SI HAY MENSAJE DE ÉXITO (tu backend envía "message" en éxito)
+                    //
                     if (loginResponse?.message != null) {
                         Toast.makeText(this@LoginActivity, loginResponse.message, Toast.LENGTH_SHORT).show()
 
-                        // 🎯 NAVEGAR AL DASHBOARD
+                        // mandar al dashboard
                         val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
                         startActivity(intent)
                         finish()
                     }
-                    // ❌ VERIFICAR SI HAY ERROR (tu backend envía "error" en fallos)
+                    //
                     else if (loginResponse?.error != null) {
                         Toast.makeText(this@LoginActivity, loginResponse.error, Toast.LENGTH_LONG).show()
                     }
-                    // ❌ RESPUESTA INESPERADA
+                    //
                     else {
                         Toast.makeText(this@LoginActivity, "Respuesta inesperada del servidor", Toast.LENGTH_LONG).show()
                     }
                 } else {
-                    // ❌ ERROR HTTP (400, 500, etc.)
+                    //
                     val errorCode = response.code()
                     val errorMsg = "Error del servidor: $errorCode"
                     Toast.makeText(this@LoginActivity, errorMsg, Toast.LENGTH_LONG).show()
@@ -97,11 +97,9 @@ class LoginActivity : AppCompatActivity() {
             }
 
             override fun onFailure(call: Call<LoginResponse>, t: Throwable) {
-                // 🔄 QUITAR LOADING
                 btnLogin.isEnabled = true
                 btnLogin.text = "Iniciar Sesión"
 
-                // ❌ ERROR DE RED
                 Toast.makeText(
                     this@LoginActivity,
                     "Error de conexión: ${t.message}",

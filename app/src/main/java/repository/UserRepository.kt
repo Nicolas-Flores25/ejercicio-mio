@@ -3,44 +3,43 @@ package com.nicolas.loginapp.repository
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.nicolas.loginapp.model.User
-import com.nicolas.loginapp.network.RetrofitClient
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
-
 
 class UserRepository {
 
     private val _user = MutableLiveData<User?>()
     val user: LiveData<User?> get() = _user
 
-    fun getUser(username: String) {
-        val call = RetrofitClient.instance.getUser(username)
-        call.enqueue(object : Callback<User> {
-            override fun onResponse(call: Call<User>, response: Response<User>) {
-                if (response.isSuccessful) {
-                    _user.postValue(response.body())
-                } else {
-                    _user.postValue(null)
-                }
-            }
+    //
+    private val users = mutableListOf(
+        User(1, "nicolas@test.com", "Nicolás", "Pérez", null, isFirstLogin = true),
+        User(2, "maria@test.com", "María", "González", "https://i.pravatar.cc/150?u=maria@test.com", isFirstLogin = false)
+    )
 
-            override fun onFailure(call: Call<User>, t: Throwable) {
-                _user.postValue(null)
-            }
-        })
+    // hacer la busqueda del usuario
+    fun loginUser(email: String, pass: String): User? {
+        // validar la contrasena y el mail
+        val foundUser = users.find { it.username.equals(email, ignoreCase = true) }
+        _user.postValue(foundUser)
+        return foundUser
+    }
+
+    fun getUser(username: String) {
+        val foundUser = users.find { it.username.equals(username, ignoreCase = true) }
+        _user.postValue(foundUser)
     }
 
     fun registerUser(user: User, onResult: (Boolean) -> Unit) {
-        val call = RetrofitClient.instance.registerUser(user)
-        call.enqueue(object : Callback<User> {
-            override fun onResponse(call: Call<User>, response: Response<User>) {
-                onResult(response.isSuccessful)
-            }
+        if (users.any { it.username.equals(user.username, ignoreCase = true) }) {
+            onResult(false) // El usuario ya existe
+        } else {
+            // Los nuevos usuarios siempre para el primer login y sin imagen
+            users.add(user.copy(imageUrl = null, isFirstLogin = true))
+            onResult(true)
+        }
+    }
 
-            override fun onFailure(call: Call<User>, t: Throwable) {
-                onResult(false)
-            }
-        })
+    fun isFirstLogin(username: String): Boolean {
+        val foundUser = users.find { it.username.equals(username, ignoreCase = true) }
+        return foundUser?.isFirstLogin ?: true // Si no se encuentra, se asume que es nuevo
     }
 }

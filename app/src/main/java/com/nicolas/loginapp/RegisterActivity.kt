@@ -28,20 +28,19 @@ class RegisterActivity : AppCompatActivity() {
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
         btnRegister = findViewById(R.id.btnRegister)
-        tvLoginLink = findViewById(R.id.tvLoginLink)  // ← INICIALIZAR EL NUEVO TEXTVIEW
+        tvLoginLink = findViewById(R.id.tvLoginLink)  // iniciar el text views
 
-        // CONFIGURAR EL BOTÓN DE REGISTRO
+        // configurar el boton de resigtos
         btnRegister.setOnClickListener {
             attemptRegistration()
         }
 
-        // CONFIGURAR EL CLIC EN "¿Ya tienes cuenta? Inicia sesión" ← NUEVO CÓDIGO
+        // configurar las preguntas para el login y la imagen
         tvLoginLink.setOnClickListener {
             // Navegar a la pantalla de Login
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
-            // Opcional: si quieres cerrar esta actividad:
-            // finish()
+            //
         }
     }
 
@@ -56,7 +55,7 @@ class RegisterActivity : AppCompatActivity() {
         }
 
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            Toast.makeText(this, "Por favor, ingresa un email válido", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Por favor, ingresa un email validio", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -69,7 +68,7 @@ class RegisterActivity : AppCompatActivity() {
     }
 
     private fun registerUser(name: String, email: String, password: String) {
-        // 🔄 MOSTRAR LOADING
+        // mostar el loading
         btnRegister.isEnabled = false
         btnRegister.text = "Registrando..."
 
@@ -83,7 +82,7 @@ class RegisterActivity : AppCompatActivity() {
 
         call.enqueue(object : Callback<RegisterResponse> {
             override fun onResponse(call: Call<RegisterResponse>, response: Response<RegisterResponse>) {
-                // 🔄 QUITAR LOADING
+                // quitar el loading
                 btnRegister.isEnabled = true
                 btnRegister.text = "Registrarse"
 
@@ -93,7 +92,7 @@ class RegisterActivity : AppCompatActivity() {
                     if (registerResponse?.message != null) {
                         Toast.makeText(this@RegisterActivity, registerResponse.message, Toast.LENGTH_SHORT).show()
 
-                        // 🎯 NAVEGAR AL LOGIN DESPUÉS DE REGISTRO EXITOSO
+                        //navegar al login despues del inicio exitoso
                         val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
                         startActivity(intent)
                         finish()
@@ -110,7 +109,7 @@ class RegisterActivity : AppCompatActivity() {
             }
 
             override fun onFailure(call: Call<RegisterResponse>, t: Throwable) {
-                // 🔄 QUITAR LOADING
+                // quitar el loading
                 btnRegister.isEnabled = true
                 btnRegister.text = "Registrarse"
 
