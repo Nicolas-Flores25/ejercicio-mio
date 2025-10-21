@@ -9,7 +9,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="¡Bienvenido al Dashboard!"
+        android:text="¡Bienvenido al Dashboard de ZMEAGERDEUS!"
         android:textSize="24sp"
         android:textStyle="bold"
         android:gravity="center" />
