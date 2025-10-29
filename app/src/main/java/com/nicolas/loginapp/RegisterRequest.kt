@@ -1,7 +1,6 @@
 package com.nicolas.loginapp
 
 data class RegisterRequest(
-    val name: String,
-    val email: String,
+    val user: String,
     val password: String
 )

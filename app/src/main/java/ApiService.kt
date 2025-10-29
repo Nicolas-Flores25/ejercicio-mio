@@ -6,18 +6,23 @@ import retrofit2.http.POST
 
 interface ApiService {
     /**
-     * Endpoint para registrar un nuevo usuario en el sistema
-     * @param request Contiene name, email, password del usuario
-     * @return Call<RegisterResponse> con success, message, userId
+     * Endpint para registrar unusuario.
+     * @param request Contiene el usuario y la contraseña.
      */
-    @POST("register")
+    @POST("api/auth/register")
     fun register(@Body request: RegisterRequest): Call<RegisterResponse>
 
     /**
-     * Endpoint para autenticar un usuario existente
-     * @param request Contiene email y password para login
-     * @return Call<LoginResponse> con success, message, userId
+     * Endpoint para inicar sesion de un usuriaro.
+     * @param request Contiene el usuario y la contraseña.
      */
-    @POST("login")
+    @POST("api/auth/login")
     fun login(@Body request: LoginRequest): Call<LoginResponse>
+
+    /**
+     * Endpoint para cambiar la contrasena de usuario.
+     * @param request Contiene el usuario, la contraseña anterior y la nueva.
+     */
+    @POST("api/auth/change-password")
+    fun changePassword(@Body request: ChangePasswordRequest): Call<ChangePasswordResponse>
 }

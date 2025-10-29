@@ -7,6 +7,7 @@ import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.nicolas.loginapp.network.RetrofitClient
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -17,36 +18,31 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var etEmail: EditText
     private lateinit var etPassword: EditText
     private lateinit var btnRegister: Button
-    private lateinit var tvLoginLink: TextView  // ← NUEVA VARIABLE
+    private lateinit var tvLoginLink: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
 
-        // INICIALIZAR TODAS LAS VISTAS
         etName = findViewById(R.id.etName)
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
         btnRegister = findViewById(R.id.btnRegister)
-        tvLoginLink = findViewById(R.id.tvLoginLink)  // iniciar el text views
+        tvLoginLink = findViewById(R.id.tvLoginLink)
 
-        // configurar el boton de resigtos
         btnRegister.setOnClickListener {
             attemptRegistration()
         }
 
-        // configurar las preguntas para el login y la imagen
         tvLoginLink.setOnClickListener {
-            // Navegar a la pantalla de Login
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
-            //
         }
     }
 
     private fun attemptRegistration() {
         val name = etName.text.toString().trim()
-        val email = etEmail.text.toString().trim()
+        val email = etEmail.text.toString().trim() // se usa como user
         val password = etPassword.text.toString().trim()
 
         if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
@@ -55,7 +51,7 @@ class RegisterActivity : AppCompatActivity() {
         }
 
         if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            Toast.makeText(this, "Por favor, ingresa un email validio", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Por favor, ingresa un email válido", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -64,43 +60,33 @@ class RegisterActivity : AppCompatActivity() {
             return
         }
 
-        registerUser(name, email, password)
+        // Llamar a registerUser usando el email como el 'user'
+        registerUser(email, password)
     }
 
-    private fun registerUser(name: String, email: String, password: String) {
-        // mostar el loading
+    private fun registerUser(user: String, password: String) {
         btnRegister.isEnabled = false
         btnRegister.text = "Registrando..."
 
+        // Ccrear objeto con parametro s
         val registerRequest = RegisterRequest(
-            name = name,
-            email = email,
+            user = user,
             password = password
         )
 
-        val call = ApiClient.service.register(registerRequest)
-
-        call.enqueue(object : Callback<RegisterResponse> {
+        // RetrofitClient para la llamada de red
+        RetrofitClient.instance.register(registerRequest).enqueue(object : Callback<RegisterResponse> {
             override fun onResponse(call: Call<RegisterResponse>, response: Response<RegisterResponse>) {
-                // quitar el loading
                 btnRegister.isEnabled = true
                 btnRegister.text = "Registrarse"
 
                 if (response.isSuccessful) {
                     val registerResponse = response.body()
+                    Toast.makeText(this@RegisterActivity, registerResponse?.message ?: "Registro exitoso", Toast.LENGTH_SHORT).show()
 
-                    if (registerResponse?.message != null) {
-                        Toast.makeText(this@RegisterActivity, registerResponse.message, Toast.LENGTH_SHORT).show()
-
-                        //navegar al login despues del inicio exitoso
-                        val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
-                        startActivity(intent)
-                        finish()
-                    } else if (registerResponse?.error != null) {
-                        Toast.makeText(this@RegisterActivity, registerResponse.error, Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this@RegisterActivity, "Respuesta inesperada del servidor", Toast.LENGTH_LONG).show()
-                    }
+                    val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
+                    startActivity(intent)
+                    finish()
                 } else {
                     val errorCode = response.code()
                     val errorMsg = "Error del servidor: $errorCode"
@@ -109,10 +95,8 @@ class RegisterActivity : AppCompatActivity() {
             }
 
             override fun onFailure(call: Call<RegisterResponse>, t: Throwable) {
-                // quitar el loading
                 btnRegister.isEnabled = true
                 btnRegister.text = "Registrarse"
-
                 Toast.makeText(
                     this@RegisterActivity,
                     "Error de conexión: ${t.message}",

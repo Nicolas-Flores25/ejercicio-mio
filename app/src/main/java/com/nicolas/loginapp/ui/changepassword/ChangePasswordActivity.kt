@@ -9,6 +9,5 @@ class ChangePasswordActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_change_password)
 
-        // Aquí iría la lógica para manejar el cambio de contraseña
     }
 }

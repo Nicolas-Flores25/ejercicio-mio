@@ -2,19 +2,19 @@ package com.nicolas.loginapp.ui.register
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import com.nicolas.loginapp.ApiClient
+import androidx.lifecycle.Observer
 import com.nicolas.loginapp.R
-import com.nicolas.loginapp.RegisterRequest
-import com.nicolas.loginapp.RegisterResponse
 import com.nicolas.loginapp.ui.login.LoginActivity
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
+import com.nicolas.loginapp.viewmodel.AuthResult
+import com.nicolas.loginapp.viewmodel.AuthViewModel
 
 class RegisterActivity : AppCompatActivity() {
 
@@ -23,37 +23,62 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var etPassword: EditText
     private lateinit var btnRegister: Button
     private lateinit var tvLoginLink: TextView
+    private lateinit var progressBar: ProgressBar
+
+    // Inyectar el ViewModel
+    private val viewModel: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
-
 
         etName = findViewById(R.id.etName)
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
         btnRegister = findViewById(R.id.btnRegister)
         tvLoginLink = findViewById(R.id.tvLoginLink)
+        // Asumiendo que añades un ProgressBar al layout con este id
+        progressBar = findViewById(R.id.progressBar) 
 
         btnRegister.setOnClickListener {
             attemptRegistration()
         }
 
-
         tvLoginLink.setOnClickListener {
-
             val intent = Intent(this, LoginActivity::class.java)
             startActivity(intent)
-
         }
+
+        // Observar los resultados del ViewModel
+        viewModel.authResult.observe(this, Observer { result ->
+            when (result) {
+                is AuthResult.Loading -> {
+                    progressBar.visibility = View.VISIBLE
+                    btnRegister.isEnabled = false
+                }
+                is AuthResult.Success -> {
+                    progressBar.visibility = View.GONE
+                    btnRegister.isEnabled = true
+                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                    // Navegar al login después de un registro exitoso
+                    val intent = Intent(this, LoginActivity::class.java)
+                    startActivity(intent)
+                    finish()
+                }
+                is AuthResult.Error -> {
+                    progressBar.visibility = View.GONE
+                    btnRegister.isEnabled = true
+                    Toast.makeText(this, result.errorMessage, Toast.LENGTH_LONG).show()
+                }
+            }
+        })
     }
 
     private fun attemptRegistration() {
-        val name = etName.text.toString().trim()
         val email = etEmail.text.toString().trim()
         val password = etPassword.text.toString().trim()
 
-        if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
+        if (email.isEmpty() || password.isEmpty()) {
             Toast.makeText(this, "Por favor, completa todos los campos", Toast.LENGTH_SHORT).show()
             return
         }
@@ -63,66 +88,7 @@ class RegisterActivity : AppCompatActivity() {
             return
         }
 
-        if (password.length < 6) {
-            Toast.makeText(this, "La contraseña debe tener al menos 6 caracteres", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        registerUser(name, email, password)
-    }
-
-    private fun registerUser(name: String, email: String, password: String) {
-        // mostar loaginf
-        btnRegister.isEnabled = false
-        btnRegister.text = "Registrando..."
-
-        val registerRequest = RegisterRequest(
-            name = name,
-            email = email,
-            password = password
-        )
-
-        val call = ApiClient.service.register(registerRequest)
-
-        call.enqueue(object : Callback<RegisterResponse> {
-            override fun onResponse(call: Call<RegisterResponse>, response: Response<RegisterResponse>) {
-                // quitar el loding
-                btnRegister.isEnabled = true
-                btnRegister.text = "Registrarse"
-
-                if (response.isSuccessful) {
-                    val registerResponse = response.body()
-
-                    if (registerResponse?.message != null) {
-                        Toast.makeText(this@RegisterActivity, registerResponse.message, Toast.LENGTH_SHORT).show()
-
-                        // mandar al usuario al login depsues del inicio de sesion exitos
-                        val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
-                        startActivity(intent)
-                        finish()
-                    } else if (registerResponse?.error != null) {
-                        Toast.makeText(this@RegisterActivity, registerResponse.error, Toast.LENGTH_LONG).show()
-                    } else {
-                        Toast.makeText(this@RegisterActivity, "Respuesta inesperada del servidor", Toast.LENGTH_LONG).show()
-                    }
-                } else {
-                    val errorCode = response.code()
-                    val errorMsg = "Error del servidor: $errorCode"
-                    Toast.makeText(this@RegisterActivity, errorMsg, Toast.LENGTH_LONG).show()
-                }
-            }
-
-            override fun onFailure(call: Call<RegisterResponse>, t: Throwable) {
-                // no mostrar el lgin
-                btnRegister.isEnabled = true
-                btnRegister.text = "Registrarse"
-
-                Toast.makeText(
-                    this@RegisterActivity,
-                    "Error de conexión: ${t.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        })
+        // Llamar al ViewModel para que maneje el registro
+        viewModel.register(email, password)
     }
 }
